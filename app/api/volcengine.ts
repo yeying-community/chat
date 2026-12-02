@@ -24,7 +24,7 @@ export async function handle(
   }
 
   try {
-    const response = await request(req);
+    const response = await request(req, authResult.authorization);
     return response;
   } catch (e) {
     console.error("[volcengine] ", e);
@@ -32,7 +32,7 @@ export async function handle(
   }
 }
 
-async function request(req: NextRequest) {
+async function request(req: NextRequest, authorization: string) {
   const controller = new AbortController();
 
   let path = `${req.nextUrl.pathname}`.replaceAll(ApiPath.Volcengine, "");
@@ -62,7 +62,7 @@ async function request(req: NextRequest) {
   const fetchOptions: RequestInit = {
     headers: {
       "Content-Type": "application/json",
-      Authorization: req.headers.get("Authorization") ?? "",
+      Authorization: authorization,
     },
     method: req.method,
     body: req.body,

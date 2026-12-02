@@ -45,7 +45,7 @@ export async function handle(
   }
 
   try {
-    const response = await request(req);
+    const response = await request(req, authResult.authorization);
     return response;
   } catch (e) {
     console.error("[Anthropic] ", e);
@@ -55,13 +55,13 @@ export async function handle(
 
 const serverConfig = getServerSideConfig();
 
-async function request(req: NextRequest) {
+async function request(req: NextRequest, authorization: string) {
   const controller = new AbortController();
 
   let authHeaderName = "x-api-key";
   let authValue =
     req.headers.get(authHeaderName) ||
-    req.headers.get("Authorization")?.replaceAll("Bearer ", "").trim() ||
+    authorization.replaceAll("Bearer ", "").trim() ||
     serverConfig.anthropicApiKey ||
     "";
 

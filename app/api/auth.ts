@@ -24,7 +24,11 @@ function parseApiKey(bearToken: string) {
   };
 }
 
-export function auth(req: NextRequest, modelProvider: ModelProvider) {
+export type AuthResult =
+  | { error: true; msg: string }
+  | { error: false; authorization: string };
+
+export function auth(req: NextRequest, modelProvider: ModelProvider): AuthResult {
   const authToken = req.headers.get("Authorization") ?? "";
 
   // check if it is openai api key or user token
@@ -115,7 +119,7 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
 
     if (systemApiKey) {
       console.log("[Auth] use system api key");
-      req.headers.set("Authorization", `Bearer ${systemApiKey}`);
+      return { error: false, authorization: `Bearer ${systemApiKey}` };
     } else {
       console.log("[Auth] system api key is not configured");
     }
@@ -125,5 +129,6 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
 
   return {
     error: false,
+    authorization: authToken,
   };
 }

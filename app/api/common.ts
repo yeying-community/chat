@@ -5,7 +5,10 @@ import { cloudflareAIGatewayUrl } from "../utils/cloudflare";
 
 const serverConfig = getServerSideConfig();
 
-export async function requestOpenai(req: NextRequest) {
+export async function requestOpenai(
+  req: NextRequest,
+  authorization = req.headers.get("Authorization") ?? "",
+) {
   const controller = new AbortController();
 
   const isAzure = req.nextUrl.pathname.includes("azure/deployments");
@@ -13,16 +16,11 @@ export async function requestOpenai(req: NextRequest) {
   var authValue,
     authHeaderName = "";
   if (isAzure) {
-    authValue =
-      req.headers
-        .get("Authorization")
-        ?.trim()
-        .replaceAll("Bearer ", "")
-        .trim() ?? "";
+    authValue = authorization.trim().replaceAll("Bearer ", "").trim();
 
     authHeaderName = "api-key";
   } else {
-    authValue = req.headers.get("Authorization") ?? "";
+    authValue = authorization;
     authHeaderName = "Authorization";
   }
 

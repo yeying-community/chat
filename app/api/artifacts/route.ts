@@ -2,14 +2,24 @@ import md5 from "spark-md5";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSideConfig } from "@/app/config/server";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 async function handle(req: NextRequest) {
   const serverConfig = getServerSideConfig();
+  const accountId = serverConfig.cloudflareAccountId?.trim();
+  const namespaceId = serverConfig.cloudflareKVNamespaceId?.trim();
+  const apiKey = serverConfig.cloudflareKVApiKey?.trim();
+  if (!accountId || !namespaceId || !apiKey) {
+    return NextResponse.json(
+      { error: true, msg: "Cloudflare KV is not configured" },
+      { status: 503 },
+    );
+  }
+
   const storeUrl = () =>
-    `https://api.cloudflare.com/client/v4/accounts/${serverConfig.cloudflareAccountId}/storage/kv/namespaces/${serverConfig.cloudflareKVNamespaceId}`;
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/storage/kv/namespaces/${namespaceId}`;
   const storeHeaders = () => ({
-    Authorization: `Bearer ${serverConfig.cloudflareKVApiKey}`,
+    Authorization: `Bearer ${apiKey}`,
   });
   if (req.method === "POST") {
     const clonedBody = await req.text();
@@ -53,7 +63,13 @@ async function handle(req: NextRequest) {
   }
   if (req.method === "GET") {
     const id = req?.nextUrl?.searchParams?.get("id");
-    const res = await fetch(`${storeUrl()}/values/${id}`, {
+    if (!id) {
+      return NextResponse.json(
+        { error: true, msg: "Artifact id is required" },
+        { status: 400 },
+      );
+    }
+    const res = await fetch(`${storeUrl()}/values/${encodeURIComponent(id)}`, {
       headers: storeHeaders(),
       method: "GET",
     });

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const SHARE_GPT_URL = "https://sharegpt.com/api/conversations";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   const headers = new Headers();
