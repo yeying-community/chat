@@ -880,7 +880,10 @@ export function streamWithThink(
             extraInfo = prettyObject(resJson);
           } catch {}
 
-          if (unauthorizedRetryCount < 1) {
+          if (
+            unauthorizedRetryCount < 1 &&
+            !isInvalidProviderApiKeyError(extraInfo)
+          ) {
             const refreshedHeaders = await refreshHeadersForUnauthorized(
               options,
               res,
